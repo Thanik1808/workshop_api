@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API-Hub - Product Management</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    background: #3b82f6;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.logo-text {
+    color: #94a3b8;
+}
+
+.logo-text span {
+    color: #3b82f6;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stat-change {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.stat-change.positive {
+    color: #22c55e;
+}
+
+.stat-change.negative {
+    color: #ef4444;
+}
+
+/* Main Card */
+.main-card {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.card-subtitle {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-top: 0.25rem;
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.form-input {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.8);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: #f1f5f9;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-input::placeholder {
+    color: #475569;
+}
+
+/* Buttons */
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+}
+
+.btn-success {
+    background: #22c55e;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #16a34a;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(34, 197, 94, 0.3);
+}
+
+.btn-warning {
+    background: #f59e0b;
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+}
+
+.btn-warning:hover {
+    background: #d97706;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Table */
+.table-container {
+    overflow-x: auto;
+    margin-top: 2rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+th {
+    text-align: left;
+    padding: 1rem;
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+    font-size: 0.875rem;
+}
+
+tbody tr {
+    transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+    background: rgba(51, 65, 85, 0.2);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-live {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.modal-body {
+    margin-bottom: 1.5rem;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    z-index: 2000;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.toast.show {
+    transform: translateX(0);
+}
+
+.toast.success {
+    border-left: 4px solid #22c55e;
+}
+
+.toast.error {
+    border-left: 4px solid #ef4444;
+}
+
+.toast.warning {
+    border-left: 4px solid #f59e0b;
+}
+
+/* Loading State */
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #64748b;
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .toast {
+        right: 1rem;
+        left: 1rem;
+    }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.5);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.7);
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <div class="logo-text">API-<span>Hub</span></div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value">
+                <span id="totalProducts">0</span>
+                <span class="stat-change positive">Live</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">API Calls</div>
+            <div class="stat-value">
+                <span id="apiCalls">0</span>
+                <span class="stat-change positive">↑ 8%</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Success Rate</div>
+            <div class="stat-value">
+                <span id="successRate">100%</span>
+                <span class="stat-change positive">Stable</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Last Updated</div>
+            <div class="stat-value" style="font-size: 1.25rem;">
+                <span id="lastUpdated">--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Card -->
+    <div class="main-card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">เพิ่มสินค้าใหม่</h2>
+                <p class="card-subtitle">Add new product to database via API</p>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">ชื่อสินค้า (Product Name)</label>
+                <input type="text" id="name" class="form-input" placeholder="กรอกชื่อสินค้า">
+            </div>
+            <div class="form-group">
+                <label class="form-label">ราคา (Price)</label>
+                <input type="number" id="price" class="form-input" placeholder="กรอกราคา" step="0.01">
+            </div>
+            <button class="btn btn-primary" onclick="addProduct()">
+                <span>+</span>
+                <span>เพิ่มสินค้า</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Products List Card -->
+    <div class="main-card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">รายการสินค้า</h2>
+                <p class="card-subtitle">Manage your products</p>
+            </div>
+            <button class="btn btn-success" onclick="loadProducts()">
+                <span>🔄</span>
+                <span>รีเฟรช</span>
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ชื่อสินค้า</th>
+                        <th>ราคา</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable">
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📦</div>
+                                <div>กำลังโหลดข้อมูล...</div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">แก้ไขสินค้า</h3>
+            <button class="close-btn" onclick="closeEditModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editId">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">ชื่อสินค้า</label>
+                <input type="text" id="editName" class="form-input" placeholder="กรอกชื่อสินค้า">
+            </div>
+            <div class="form-group">
+                <label class="form-label">ราคา</label>
+                <input type="number" id="editPrice" class="form-input" placeholder="กรอกราคา" step="0.01">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-warning" onclick="closeEditModal()" style="background: #64748b;">ยกเลิก</button>
+            <button class="btn btn-success" onclick="updateProduct()">
+                <span>💾</span>
+                <span>บันทึก</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">ยืนยันการลบ</h3>
+            <button class="close-btn" onclick="closeDeleteModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="deleteId">
+            <p style="color: #94a3b8; margin-bottom: 1rem;">คุณแน่ใจหรือไม่ที่จะลบสินค้านี้?</p>
+            <p style="color: #f1f5f9; font-weight: 600;" id="deleteProductName"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeDeleteModal()" style="background: #64748b; color: white;">ยกเลิก</button>
+            <button class="btn btn-danger" onclick="deleteProduct()">
+                <span>🗑️</span>
+                <span>ลบสินค้า</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://hosting.udru.ac.th/~it67040233128/workshop_api/api/products.php";
+let apiCallCount = 0;
+let successCount = 0;
+
+// Toast notification
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span style="font-size: 1.25rem;">${type === 'success' ? '✓' : type === 'error' ? '✕' : '⚠'}</span>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.classList.add('show'), 100);
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Update stats
+function updateStats() {
+    document.getElementById('apiCalls').textContent = apiCallCount;
+    const rate = apiCallCount > 0 ? Math.round((successCount / apiCallCount) * 100) : 100;
+    document.getElementById('successRate').textContent = rate + '%';
+    
+    const now = new Date();
+    document.getElementById('lastUpdated').textContent = 
+        now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+}
+
+// Load all products (GET)
+function loadProducts() {
+    apiCallCount++;
+    
+    fetch(API_URL, {
+        method: "GET"
+    })
+    .then(res => res.json())
+    .then(data => {
+        successCount++;
+        updateStats();
+        
+        const tbody = document.getElementById('productTable');
+        
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <div>ไม่มีสินค้าในระบบ</div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            document.getElementById('totalProducts').textContent = '0';
+            return;
+        }
+        
+        document.getElementById('totalProducts').textContent = data.length;
+        
+        tbody.innerHTML = data.map(product => `
+            <tr>
+                <td>${product.id}</td>
+                <td>${product.product_name}</td>
+                <td>${parseFloat(product.price).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</td>
+                <td><span class="status-badge status-live">● Live</span></td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn btn-warning" onclick="openEditModal(${product.id}, '${product.product_name.replace(/'/g, "\\'")}', ${product.price})">
+                            ✏️ แก้ไข
+                        </button>
+                        <button class="btn btn-danger" onclick="openDeleteModal(${product.id}, '${product.product_name.replace(/'/g, "\\'")}')">
+                            🗑️ ลบ
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        updateStats();
+        showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'error');
+    });
+}
+
+// Add product (POST)
+function addProduct() {
+    const nameInput = document.getElementById("name");
+    const priceInput = document.getElementById("price");
+    const btn = event.target;
+    
+    if (!nameInput.value.trim()) {
+        showToast('กรุณากรอกชื่อสินค้า', 'warning');
+        nameInput.focus();
+        return;
+    }
+    
+    if (!priceInput.value || priceInput.value <= 0) {
+        showToast('กรุณากรอกราคาที่ถูกต้อง', 'warning');
+        priceInput.focus();
+        return;
+    }
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading"></span><span>กำลังเพิ่ม...</span>';
+    
+    apiCallCount++;
+    
+    fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            product_name: nameInput.value,
+            price: priceInput.value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        successCount++;
+        updateStats();
+        
+        showToast('เพิ่มสินค้าสำเร็จ!', 'success');
+        
+        nameInput.value = '';
+        priceInput.value = '';
+        
+        btn.disabled = false;
+        btn.innerHTML = '<span>+</span><span>เพิ่มสินค้า</span>';
+        
+        loadProducts();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        updateStats();
+        showToast('เกิดข้อผิดพลาดในการเพิ่มสินค้า', 'error');
+        
+        btn.disabled = false;
+        btn.innerHTML = '<span>+</span><span>เพิ่มสินค้า</span>';
+    });
+}
+
+// Open edit modal
+function openEditModal(id, name, price) {
+    document.getElementById('editId').value = id;
+    document.getElementById('editName').value = name;
+    document.getElementById('editPrice').value = price;
+    document.getElementById('editModal').classList.add('active');
+}
+
+// Close edit modal
+function closeEditModal() {
+    document.getElementById('editModal').classList.remove('active');
+}
+
+// Update product (PUT)
+function updateProduct() {
+    const id = document.getElementById('editId').value;
+    const name = document.getElementById('editName').value;
+    const price = document.getElementById('editPrice').value;
+    
+    if (!name.trim()) {
+        showToast('กรุณากรอกชื่อสินค้า', 'warning');
+        return;
+    }
+    
+    if (!price || price <= 0) {
+        showToast('กรุณากรอกราคาที่ถูกต้อง', 'warning');
+        return;
+    }
+    
+    apiCallCount++;
+    
+    fetch(API_URL, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            id: id,
+            product_name: name,
+            price: price
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        successCount++;
+        updateStats();
+        
+        showToast('แก้ไขสินค้าสำเร็จ!', 'success');
+        closeEditModal();
+        loadProducts();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        updateStats();
+        showToast('เกิดข้อผิดพลาดในการแก้ไขสินค้า', 'error');
+    });
+}
+
+// Open delete modal
+function openDeleteModal(id, name) {
+    document.getElementById('deleteId').value = id;
+    document.getElementById('deleteProductName').textContent = name;
+    document.getElementById('deleteModal').classList.add('active');
+}
+
+// Close delete modal
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+
+// Delete product (DELETE)
+function deleteProduct() {
+    const id = document.getElementById('deleteId').value;
+    
+    apiCallCount++;
+    
+    fetch(API_URL, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            id: id
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        successCount++;
+        updateStats();
+        
+        showToast('ลบสินค้าสำเร็จ!', 'success');
+        closeDeleteModal();
+        loadProducts();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        updateStats();
+        showToast('เกิดข้อผิดพลาดในการลบสินค้า', 'error');
+    });
+}
+
+// Keyboard shortcuts
+document.getElementById('price').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        addProduct();
+    }
+});
+
+document.getElementById('name').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        document.getElementById('price').focus();
+    }
+});
+
+// Close modals on outside click
+document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeEditModal();
+    }
+});
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeDeleteModal();
+    }
+});
+
+// Load products on page load
+loadProducts();
+updateStats();
+</script>
+</body>
+</html>
